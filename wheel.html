@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>عجلة الفرصة -pikatchu</title>
+    <title>عجلة الفرصة -RALHPWION_bot</title>
     
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
@@ -328,11 +328,11 @@
                         let winMessage = `🎉 مبروك! لقد فزت بـ: (${winningPrize})\n\nاضغط Close ثم انتقل للبوت لاستلام جائزتك فوراً.`;
                         try {
                             tg.showAlert(winMessage, () => {
-                                window.location.href = `https://t.me/RALHP_ICHANCY_BOT?start=wheel_${userId}_${encodeURIComponent(winningPrize)}`;
+                                window.location.href = `https://t.me/RALHPWION_bot?start=wheel_${userId}_${encodeURIComponent(winningPrize)}`;
                             });
                         } catch(e) {
                             alert(winMessage);
-                            window.location.href = `https://t.me/RALHP_ICHANCY_BOT?start=wheel_${userId}_${encodeURIComponent(winningPrize)}`;
+                            window.location.href = `https://t.me/RALHPWION_bot?start=wheel_${userId}_${encodeURIComponent(winningPrize)}`;
                         }
                     }
                 });
