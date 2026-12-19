@@ -1,343 +1,174 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>عجلة الفرصة -RALHPWION_bot</title>
-    
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-
-    <style>
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
-        body {
-            background-color: #0b1e16;
-            background-image: 
-                radial-gradient(circle at center, rgba(16, 53, 38, 0.8) 0%, rgba(4, 15, 11, 0.95) 100%),
-                url('background.jpg'); 
-            background-size: cover;
-            background-position: center;
-            color: #fff;
-            text-align: center;
-            font-family: Tahoma, sans-serif;
-            margin: 0;
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            min-height: 100vh;
-            overflow: hidden;
-        }
-
-        .header-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .header-title {
-            font-size: 22px;
-            font-weight: bold;
-            color: #d4af37;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.6);
-        }
-
-        .wheel-container {
-            position: relative;
-            width: 330px;
-            height: 330px;
-            margin: 10px auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .pointer {
-            position: absolute;
-            top: -6px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 14px solid transparent;
-            border-right: 14px solid transparent;
-            border-top: 28px solid #c0c0c0;
-            z-index: 60;
-            filter: drop-shadow(0 3px 3px rgba(0,0,0,0.7));
-        }
-
-        #wheelWrapper {
-            width: 320px;
-            height: 320px;
-            border-radius: 50%;
-            border: 12px solid #b5bcc2;
-            box-shadow: 0 0 25px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(0,0,0,0.6);
-            position: relative;
-            background: #111;
-            overflow: hidden;
-        }
-
-        #wheelCanvas {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            display: block;
-        }
-
-        .spin-btn {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 82px;
-            height: 82px;
-            background: url('spin-center.png') center/cover no-repeat;
-            background-color: #1a232a;
-            color: #fff;
-            border: 4px solid #d4af37;
-            border-radius: 50%;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            z-index: 50;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.9);
-            transition: transform 0.2s;
-        }
-
-        .spin-btn:active { transform: translate(-50%, -50%) scale(0.95); }
-        .spin-btn.disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .footer-card {
-            background: rgba(18, 26, 22, 0.85);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 12px;
-            padding: 12px 15px;
-            width: 100%;
-            max-width: 350px;
-            margin-bottom: 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        }
-
-        .spins-left {
-            font-size: 15px;
-            color: #d4af37;
-            font-weight: bold;
-            margin-bottom: 6px;
-        }
-
-        .condition-text {
-            font-size: 13px;
-            color: #c5c5c5;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عجلة ZEUS</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg1: #0b1026;
+      --bg2: #171038;
+      --card: rgba(20, 27, 58, 0.88);
+      --border: rgba(120, 195, 255, 0.35);
+      --neon: #28e5ff;
+      --gold: #ffd447;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; color: #fff;
+      background: radial-gradient(circle at top, #1d2c6b, var(--bg1) 55%, var(--bg2));
+      display: flex; flex-direction: column; align-items: center; padding: 14px;
+    }
+    .header { text-align: center; margin-bottom: 10px; }
+    .header h1 { margin: 0; font-size: 24px; color: var(--gold); text-shadow: 0 0 14px rgba(255,212,71,.45); }
+    .badge { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; background: rgba(40,229,255,.15); border: 1px solid var(--neon); font-size: 11px; color: var(--neon); }
+    .grid { width: 100%; max-width: 430px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+    .muted { font-size: 11px; color: #9fb3d9; }
+    .val { font-size: 16px; font-weight: 700; margin-top: 4px; }
+    .ready { float: left; background: #19c37d; color: #062216; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 8px; }
+    .notice {
+      width: 100%; max-width: 430px; text-align: center; font-size: 12px;
+      background: rgba(255, 190, 40, .12); border: 1px solid rgba(255, 212, 71, .45);
+      border-radius: 12px; padding: 8px 10px; margin-bottom: 14px;
+    }
+    .wheel-wrap { position: relative; width: 320px; height: 320px; display: grid; place-items: center; }
+    .pointer {
+      position: absolute; top: -12px; z-index: 5; width: 0; height: 0;
+      border-left: 16px solid transparent; border-right: 16px solid transparent;
+      border-top: 32px solid var(--gold); filter: drop-shadow(0 4px 10px rgba(0,0,0,.6));
+    }
+    canvas {
+      width: 310px; height: 310px; border-radius: 50%;
+      border: 6px solid var(--neon);
+      box-shadow: 0 0 26px rgba(40,229,255,.45), inset 0 0 18px rgba(0,0,0,.5);
+      transition: transform 4.4s cubic-bezier(0.14, 0.88, 0.22, 1);
+    }
+    .center-btn {
+      position: absolute; z-index: 4; width: 84px; height: 84px; border-radius: 50%;
+      border: 3px solid var(--gold); background: radial-gradient(circle, #28366e, #0c1229);
+      color: #fff; font-weight: 800; font-size: 12px; cursor: pointer;
+      box-shadow: 0 0 18px rgba(255,212,71,.5);
+    }
+    .result { margin-top: 14px; font-size: 15px; font-weight: 700; color: var(--gold); min-height: 24px; text-align: center; }
+  </style>
 </head>
 <body>
+  <div class="header">
+    <h1>عجلة ZEUS</h1>
+    <div class="badge">ZEUS WHEEL</div>
+  </div>
 
-    <audio id="spinAudio" src="wheel_sound.mp3" preload="auto"></audio>
-
-    <div class="header-container">
-        <span style="font-size: 20px;">🎡</span>
-        <div class="header-title">عجلة الفرصة - pikatchu</div>
+  <div class="grid">
+    <div class="card">
+      <div class="muted">اللاعب</div>
+      <div class="val" id="playerName">Jood</div>
+      <div class="muted" id="playerId">id: 5065672727</div>
     </div>
-
-    <div class="wheel-container">
-        <div class="pointer"></div>
-        <div id="wheelWrapper">
-            <canvas id="wheelCanvas" width="600" height="600"></canvas>
-        </div>
-        <button class="spin-btn" id="spinBtn" onclick="spinWheel()">تدوير</button>
+    <div class="card">
+      <span class="ready">جاهزة</span>
+      <div class="muted">اللفات المتوفرة</div>
+      <div class="val" id="spinsLeft">1</div>
     </div>
-
-    <div class="footer-card">
-        <div class="spins-left">اللفات المتاحة: <span id="spinsCountText">جاري التحميل...</span></div>
-        <div class="condition-text" id="conditionDesc">🎁 اربح مبالغ نقدية، بونص مئوي، أو لفات إضافية!</div>
+    <div class="card">
+      <div class="muted">بونص شحن الموقع</div>
+      <div class="val">0%+</div>
     </div>
+    <div class="card">
+      <div class="muted">رصيد المحفظة</div>
+      <div class="val" id="walletBalance">25 ل.س جديدة</div>
+    </div>
+  </div>
 
-    <script>
-        let tg = window.Telegram.WebApp;
-        try { tg.expand(); } catch(e) {}
+  <div class="notice">اشحن 500 ل.س جديدة أو أكثر بضغطة واحدة وتأخذ لفة مجانية فوراً 🎁</div>
 
-        const urlParams = new URLSearchParams(window.location.search);
-        
-        let preDeterminedPrize = null;
-        if (urlParams.has('prize')) {
-            try {
-                preDeterminedPrize = decodeURIComponent(urlParams.get('prize').replace(/\+/g, ' ')).trim().replace(/بالمئة/g, "%");
-            } catch(e) {
-                preDeterminedPrize = urlParams.get('prize');
-            }
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="620" height="620"></canvas>
+    <button class="center-btn" id="spinBtn">ZEUS<br>BOT</button>
+  </div>
+
+  <div class="result" id="resultText"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.expand(); }
+
+    const segments = [
+      { label: "500",    type: "cash",       value: 500,  color: "#1e88e5" },
+      { label: "10%",    type: "percentage", value: 10,   color: "#8e24aa" },
+      { label: "2,000",  type: "cash",       value: 2000, color: "#2e7d32" },
+      { label: "25",     type: "cash",       value: 25,   color: "#c0ca33" },
+      { label: "25%",    type: "percentage", value: 25,   color: "#ef6c00" },
+      { label: "لفة +1", type: "respin",     value: 1,    color: "#6a1b9a" },
+      { label: "5,000",  type: "cash",       value: 5000, color: "#00838f" },
+      { label: "50",     type: "cash",       value: 50,   color: "#1565c0" },
+    ];
+
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 10;
+    const arc = (Math.PI * 2) / segments.length;
+
+    function drawWheel() {
+      segments.forEach((seg, i) => {
+        const start = i * arc - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, start + arc);
+        ctx.fillStyle = seg.color;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 34px sans-serif";
+        ctx.fillText(seg.label, r - 34, 12);
+        ctx.restore();
+      });
+    }
+    drawWheel();
+
+    let currentDeg = 0;
+    let spinning = false;
+    let spins = 1;
+
+    document.getElementById("spinBtn").addEventListener("click", () => {
+      if (spinning || spins <= 0) return;
+      spinning = true;
+      spins--;
+      document.getElementById("spinsLeft").textContent = spins;
+
+      const idx = Math.floor(Math.random() * segments.length);
+      const segDeg = 360 / segments.length;
+      const targetAngle = 360 - (idx * segDeg + segDeg / 2);
+      currentDeg += 360 * 6 + targetAngle - (currentDeg % 360);
+      canvas.style.transform = `rotate(${currentDeg}deg)`;
+
+      setTimeout(() => {
+        const prize = segments[idx];
+        document.getElementById("resultText").textContent = `مبروك! ربحت: ${prize.label}`;
+        if (prize.type === "respin") {
+          spins += 1;
+          document.getElementById("spinsLeft").textContent = spins;
         }
-
-        const userId = urlParams.get('uid') || "0";
-        const spinsLeftParam = urlParams.get('spins') || "1";
-        
-        // عرض عدد اللفات المتاحة في البطاقة السفلية
-        document.getElementById("spinsCountText").innerText = spinsLeftParam;
-
-        const audio = document.getElementById("spinAudio");
-        let sectors = [];
-
-        if (urlParams.has('prizes')) {
-            let prizesParam = urlParams.get('prizes');
-            if (prizesParam) {
-                try {
-                    let decodedString = decodeURIComponent(prizesParam.replace(/\+/g, ' '));
-                    let decodedPrizes = decodedString.split(',');
-                    
-                    if (decodedPrizes && decodedPrizes.length > 0) {
-                        sectors = decodedPrizes.map((p, i) => {
-                            let cleanText = p.trim().replace(/بالمئة/g, "%");
-                            let tColor = "#fff";
-                            
-                            if (cleanText.includes("بونص") || cleanText.includes("%")) tColor = "#ffd700";
-                            else if (cleanText.includes("حظ") || cleanText.includes("اوفر")) tColor = "#ff5252";
-                            else if (cleanText.includes("إعادة") || cleanText.includes("تدوير")) tColor = "#00ffcc";
-                            
-                            return {
-                                text: cleanText,
-                                color: i % 2 === 0 ? "#166946" : "#222a35",
-                                textColor: tColor
-                            };
-                        });
-                    }
-                } catch(e) {
-                    console.log("Error parsing prizes from URL:", e);
-                }
-            }
+        if (tg) {
+          tg.sendData(JSON.stringify({
+            action: "wheel_prize",
+            prize_type: prize.type,
+            prize_label: prize.label,
+            value: prize.value
+          }));
         }
-
-        if (!sectors || sectors.length === 0) {
-            sectors = [
-                { text: "1000", color: "#166946", textColor: "#fff" },
-                { text: "3% بونص", color: "#222a35", textColor: "#ffd700" },
-                { text: "حظ أوفر", color: "#166946", textColor: "#ff5252" }
-            ];
-        }
-
-        const canvas = document.getElementById("wheelCanvas");
-        const ctx = canvas.getContext("2d");
-        const wheelWrapper = document.getElementById("wheelWrapper");
-        const spinBtn = document.getElementById("spinBtn");
-
-        let currentRotation = 0;
-        let isSpinning = false;
-
-        function drawWheel() {
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            const radius = canvas.width / 2;
-            const arc = (2 * Math.PI) / sectors.length;
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            sectors.forEach((sector, i) => {
-                const angle = i * arc - Math.PI / 2;
-                
-                ctx.beginPath();
-                ctx.fillStyle = sector.color;
-                ctx.moveTo(centerX, centerY);
-                ctx.arc(centerX, centerY, radius, angle, angle + arc, false);
-                ctx.lineTo(centerX, centerY);
-                ctx.fill();
-
-                ctx.strokeStyle = "#2c3e35";
-                ctx.lineWidth = 3;
-                ctx.stroke();
-
-                ctx.save();
-                ctx.translate(centerX, centerY);
-                ctx.rotate(angle + arc / 2);
-                ctx.textAlign = "right";
-                ctx.fillStyle = sector.textColor;
-                ctx.font = "bold 20px Tahoma";
-                ctx.fillText(sector.text, radius - 45, 10);
-                ctx.restore();
-            });
-        }
-
-        window.onload = drawWheel;
-        drawWheel();
-
-        function spinWheel() {
-            if (isSpinning) return;
-            isSpinning = true;
-            spinBtn.classList.add("disabled");
-
-            try {
-                audio.currentTime = 0;
-                audio.play();
-            } catch(e) {}
-
-            let winningIndex = 0;
-            if (preDeterminedPrize) {
-                winningIndex = sectors.findIndex(s => s.text.trim() === preDeterminedPrize.trim());
-                if (winningIndex === -1) winningIndex = 0;
-            } else {
-                winningIndex = Math.floor(Math.random() * sectors.length);
-            }
-
-            const winningPrize = sectors[winningIndex].text;
-            const degreesPerSector = 360 / sectors.length;
-            const targetAngle = 360 - (winningIndex * degreesPerSector) - (degreesPerSector / 2);
-            currentRotation = currentRotation + (360 * 6 - (currentRotation % 360)) + targetAngle;
-
-            if (typeof gsap !== 'undefined') {
-                gsap.to(wheelWrapper, {
-                    rotation: currentRotation,
-                    duration: 4.5,
-                    ease: "power3.out",
-                    onComplete: () => {
-                        isSpinning = false;
-
-                        // 1. حالة حظ أوفر (عرض رسالة مع زر Close فقط مع البقاء داخل العجلة)
-                        if (winningPrize.includes("حظ") || winningPrize.includes("أوفر") || winningPrize.includes("خاسر")) {
-                            try {
-                                tg.showAlert(`❌ عذراً، حظ أوفر في المرات القادمة!`, () => {
-                                    spinBtn.classList.remove("disabled");
-                                });
-                            } catch(e) {
-                                alert("❌ عذراً، حظ أوفر في المرات القادمة!");
-                                spinBtn.classList.remove("disabled");
-                            }
-                            return;
-                        }
-
-                        // 2. حالة إعادة تدوير / لفة إضافية (تغلق وحدها ويتم تفعيل اللفة فوراً داخل العجلة)
-                        if (winningPrize.includes("إعادة") || winningPrize.includes("تدوير")) {
-                            try {
-                                tg.sendData(userId + "|" + winningPrize);
-                                tg.showAlert(`🔄 مبروك! لقد ربحت لفة إضافية مجانية!`, () => {
-                                    spinBtn.classList.remove("disabled");
-                                });
-                            } catch(e) {
-                                alert("🔄 مبروك! لقد ربحت لفة إضافية مجانية!");
-                                spinBtn.classList.remove("disabled");
-                            }
-                            return;
-                        }
-
-                        // 3. بقية الجوائز (مبالغ نقدية أو بونص مئوي) -> الانتقال للبوت لاستلامها
-                        let winMessage = `🎉 مبروك! لقد فزت بـ: (${winningPrize})\n\nاضغط Close ثم انتقل للبوت لاستلام جائزتك فوراً.`;
-                        try {
-                            tg.showAlert(winMessage, () => {
-                                window.location.href = `https://t.me/RALHPWION_bot?start=wheel_${userId}_${encodeURIComponent(winningPrize)}`;
-                            });
-                        } catch(e) {
-                            alert(winMessage);
-                            window.location.href = `https://t.me/RALHPWION_bot?start=wheel_${userId}_${encodeURIComponent(winningPrize)}`;
-                        }
-                    }
-                });
-            }
-        }
-    </script>
+        spinning = false;
+      }, 4500);
+    });
+  </script>
 </body>
 </html>
