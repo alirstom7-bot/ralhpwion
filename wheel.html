@@ -1,174 +1,447 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عجلة ZEUS</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg1: #0b1026;
-      --bg2: #171038;
-      --card: rgba(20, 27, 58, 0.88);
-      --border: rgba(120, 195, 255, 0.35);
-      --neon: #28e5ff;
-      --gold: #ffd447;
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SUPER VIP - عجلة الحظ</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #1e1808 0%, #090806 60%, #000000 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    position: relative;
+  }
+
+  /* ====== خلفية الأشكال الهندسية المتحركة ====== */
+  .bg-geometry {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .geo {
+    position: absolute;
+    opacity: 0.65;
+    filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.45));
+    transform-origin: center center;
+  }
+
+  /* حركات دوران وتحرك في المكان */
+  @keyframes spinSlow {
+    0%   { transform: rotate(0deg) scale(1); }
+    50%  { transform: rotate(180deg) scale(1.06); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  @keyframes spinReverse {
+    0%   { transform: rotate(360deg) scale(1); }
+    50%  { transform: rotate(180deg) scale(0.94); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+
+  @keyframes wobbleSpin {
+    0%   { transform: rotate(0deg) translateY(0px); }
+    50%  { transform: rotate(180deg) translateY(-10px); }
+    100% { transform: rotate(360deg) translateY(0px); }
+  }
+
+  .geo-1  { top: 8%;  left: 10%; width: 120px; animation: spinSlow 18s linear infinite; }
+  .geo-2  { top: 12%; right: 12%; width: 140px; animation: spinReverse 22s linear infinite; }
+  .geo-3  { top: 45%; left: 6%;  width: 90px;  animation: wobbleSpin 14s ease-in-out infinite; }
+  .geo-4  { top: 48%; right: 7%; width: 110px; animation: spinSlow 16s linear infinite; }
+  .geo-5  { bottom: 10%; left: 12%; width: 115px; animation: spinReverse 20s linear infinite; }
+  .geo-6  { bottom: 8%; right: 10%; width: 130px; animation: wobbleSpin 19s ease-in-out infinite; }
+  .geo-7  { top: 6%;  left: 36%; width: 65px;  animation: spinSlow 12s linear infinite; }
+  .geo-8  { top: 7%;  right: 34%; width: 75px; animation: spinReverse 15s linear infinite; }
+  .geo-9  { bottom: 6%; left: 40%; width: 55px; animation: spinSlow 10s linear infinite; }
+
+  /* شبكة الأرضية الذهبية */
+  .grid-floor {
+    position: fixed;
+    bottom: 0;
+    left: -20%;
+    width: 140%;
+    height: 30vh;
+    background-image:
+      linear-gradient(rgba(212, 175, 55, 0.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212, 175, 55, 0.18) 1px, transparent 1px);
+    background-size: 60px 60px;
+    transform: perspective(380px) rotateX(68deg);
+    transform-origin: bottom center;
+    opacity: 0.55;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ====== حاوية العجلة ====== */
+  .wheel-stage {
+    position: relative;
+    z-index: 2;
+    width: min(460px, 88vw);
+    height: min(460px, 88vw);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* الإطار الخارجي الثابت */
+  .outer-rim {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #f9e29c, #b8860b, #2a2008, #f5d77f);
+    padding: 18px;
+    box-shadow:
+      0 0 35px rgba(212, 175, 55, 0.35),
+      inset 0 0 18px rgba(0, 0, 0, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rim-inner-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #0d0b07;
+    border: 4px solid #d4af37;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* العجلة الدوارة */
+  .wheel-rotator {
+    position: relative;
+width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 5px solid #e6c15c;
+    overflow: hidden;
+    transition: transform 5s cubic-bezier(0.15, 0.85, 0.25, 1);
+    box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.95);
+    /* 16 شريحة بالتناوب بين الأسود والذهبي */
+    background: repeating-conic-gradient(
+      from 0deg,
+      #0f0d09 0deg 22.5deg,
+      #c9a03d 22.5deg 45deg
+    );
+  }
+
+  /* إضافة لمعة خفيفة على الشرائح الذهبية */
+  .wheel-rotator::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, transparent 35%, rgba(0, 0, 0, 0.55) 100%);
+    pointer-events: none;
+  }
+
+  /* ====== المصابيح (أزرار الإنارة) ====== */
+  .lights-layer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .bulb {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+    transform-origin: center center;
+  }
+
+  /* المصابيح الخارجية */
+  .bulb.outer {
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    background: #fff3b0;
+    box-shadow: 0 0 10px 3px #ffd700, 0 0 20px 6px rgba(255, 215, 0, 0.65);
+    animation: blinkBulb 1.2s infinite ease-in-out;
+  }
+
+  /* المصابيح الداخلية */
+  .bulb.inner {
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    background: #fff7cc;
+    box-shadow: 0 0 8px 2px #ffbf00, 0 0 14px 4px rgba(255, 191, 0, 0.6);
+    animation: blinkBulb 0.9s infinite ease-in-out;
+  }
+
+  @keyframes blinkBulb {
+    0%, 100% {
+      opacity: 1;
+      transform: var(--pos) scale(1.15);
+      filter: brightness(1.4);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; min-height: 100vh; color: #fff;
-      background: radial-gradient(circle at top, #1d2c6b, var(--bg1) 55%, var(--bg2));
-      display: flex; flex-direction: column; align-items: center; padding: 14px;
+    50% {
+      opacity: 0.18;
+      transform: var(--pos) scale(0.8);
+      filter: brightness(0.4);
     }
-    .header { text-align: center; margin-bottom: 10px; }
-    .header h1 { margin: 0; font-size: 24px; color: var(--gold); text-shadow: 0 0 14px rgba(255,212,71,.45); }
-    .badge { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; background: rgba(40,229,255,.15); border: 1px solid var(--neon); font-size: 11px; color: var(--neon); }
-    .grid { width: 100%; max-width: 430px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
-    .muted { font-size: 11px; color: #9fb3d9; }
-    .val { font-size: 16px; font-weight: 700; margin-top: 4px; }
-    .ready { float: left; background: #19c37d; color: #062216; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 8px; }
-    .notice {
-      width: 100%; max-width: 430px; text-align: center; font-size: 12px;
-      background: rgba(255, 190, 40, .12); border: 1px solid rgba(255, 212, 71, .45);
-      border-radius: 12px; padding: 8px 10px; margin-bottom: 14px;
-    }
-    .wheel-wrap { position: relative; width: 320px; height: 320px; display: grid; place-items: center; }
-    .pointer {
-      position: absolute; top: -12px; z-index: 5; width: 0; height: 0;
-      border-left: 16px solid transparent; border-right: 16px solid transparent;
-      border-top: 32px solid var(--gold); filter: drop-shadow(0 4px 10px rgba(0,0,0,.6));
-    }
-    canvas {
-      width: 310px; height: 310px; border-radius: 50%;
-      border: 6px solid var(--neon);
-      box-shadow: 0 0 26px rgba(40,229,255,.45), inset 0 0 18px rgba(0,0,0,.5);
-      transition: transform 4.4s cubic-bezier(0.14, 0.88, 0.22, 1);
-    }
-    .center-btn {
-      position: absolute; z-index: 4; width: 84px; height: 84px; border-radius: 50%;
-      border: 3px solid var(--gold); background: radial-gradient(circle, #28366e, #0c1229);
-      color: #fff; font-weight: 800; font-size: 12px; cursor: pointer;
-      box-shadow: 0 0 18px rgba(255,212,71,.5);
-    }
-    .result { margin-top: 14px; font-size: 15px; font-weight: 700; color: var(--gold); min-height: 24px; text-align: center; }
-  </style>
+  }
+
+  /* ====== دائرة المنتصف SUPER VIP ====== */
+  .center-hub {
+    position: absolute;
+    width: 34%;
+    height: 34%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #241e0d, #090704 75%);
+    border: 6px solid #e6c15c;
+    box-shadow:
+      0 0 0 4px #1a1406,
+      0 0 25px rgba(230, 193, 92, 0.55),
+      inset 0 0 18px rgba(0, 0, 0, 0.95);
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease;
+  }
+
+  .center-hub:active {
+    transform: scale(0.95);
+  }
+
+  .center-hub .super {
+    font-size: clamp(14px, 3.8vw, 21px);
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(180deg, #fff6c2, #d4af37);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+
+  .center-hub .vip {
+    font-size: clamp(28px, 7.2vw, 44px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(180deg, #fff8cc, #f1c40f, #a67c00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+  }
+
+  /* ====== المؤشر العلوي (التاج) ====== */
+  .pointer {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 22px solid transparent;
+    border-right: 22px solid transparent;
+    border-top: 44px solid #f2cc63;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.9));
+    z-index: 10;
+  }
+
+  .pointer::after {
+    content: "";
+    position: absolute;
+    top: -40px;
+    left: -13px;
+    border-left: 13px solid transparent;
+    border-right: 13px solid transparent;
+    border-top: 26px solid #fff0a6;
+  }
+
+  /* ====== زر التدوير ====== */
+  .spin-btn {
+    position: relative;
+    z-index: 3;
+    margin-top: 28px;
+    padding: 12px 34px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #140f02;
+    background: linear-gradient(135deg, #fff1a8, #d4af37, #b8860b);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.45);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+.spin-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 28px rgba(255, 215, 0, 0.75);
+  }
+</style>
 </head>
 <body>
-  <div class="header">
-    <h1>عجلة ZEUS</h1>
-    <div class="badge">ZEUS WHEEL</div>
+
+  <!-- الأشكال الهندسية المتحركة في الخلفية -->
+  <div class="bg-geometry">
+    <!-- سداسي -->
+    <svg class="geo geo-1" viewBox="0 0 100 100" fill="none" stroke="#d4af37" stroke-width="2">
+      <polygon points="50,5 93,27 93,73 50,95 7,73 7,27" />
+      <polygon points="50,18 82,34 82,66 50,82 18,66 18,34" stroke-width="1.2"/>
+    </svg>
+
+    <!-- دائرة مزدوجة -->
+    <svg class="geo geo-2" viewBox="0 0 100 100" fill="none" stroke="#e6c15c" stroke-width="2.5">
+      <circle cx="50" cy="50" r="42" />
+      <circle cx="50" cy="50" r="30" stroke-width="1.2" stroke-dasharray="10 6"/>
+    </svg>
+
+    <!-- ماسة / معين -->
+    <svg class="geo geo-3" viewBox="0 0 100 100" fill="none" stroke="#f0d06b" stroke-width="1.8">
+      <polygon points="50,5 85,50 50,95 15,50" />
+      <line x1="50" y1="5" x2="50" y2="95" />
+      <line x1="15" y1="50" x2="85" y2="50" />
+    </svg>
+
+    <!-- مجسم متعدد الأوجه -->
+    <svg class="geo geo-4" viewBox="0 0 100 100" fill="none" stroke="#d4af37" stroke-width="1.6">
+      <polygon points="50,6 88,28 88,72 50,94 12,72 12,28" />
+      <polygon points="50,22 72,62 28,62" />
+      <line x1="50" y1="6" x2="50" y2="22" />
+      <line x1="88" y1="28" x2="72" y2="62" />
+      <line x1="12" y1="28" x2="28" y2="62" />
+    </svg>
+
+    <!-- مكعب ثلاثي الأبعاد -->
+    <svg class="geo geo-5" viewBox="0 0 100 100" fill="none" stroke="#e6c15c" stroke-width="2">
+      <polygon points="50,10 85,30 85,70 50,90 15,70 15,30" />
+      <line x1="50" y1="10" x2="50" y2="50" />
+      <line x1="50" y1="50" x2="85" y2="30" />
+      <line x1="50" y1="50" x2="15" y2="30" />
+      <line x1="50" y1="50" x2="50" y2="90" />
+    </svg>
+
+    <!-- نجمة هندسية -->
+    <svg class="geo geo-6" viewBox="0 0 100 100" fill="none" stroke="#d4af37" stroke-width="1.5">
+      <polygon points="50,5 90,32 75,85 25,85 10,32" />
+      <polygon points="50,95 10,68 25,15 75,15 90,68" />
+    </svg>
+
+    <!-- مثلث -->
+    <svg class="geo geo-7" viewBox="0 0 100 100" fill="none" stroke="#f2d374" stroke-width="2.2">
+      <polygon points="50,12 90,85 10,85" />
+    </svg>
+
+    <!-- مربع مائل -->
+    <svg class="geo geo-8" viewBox="0 0 100 100" fill="none" stroke="#d4af37" stroke-width="2">
+      <rect x="20" y="20" width="60" height="60" />
+      <rect x="30" y="30" width="40" height="40" transform="rotate(45 50 50)" />
+    </svg>
+
+    <!-- سداسي صغير -->
+    <svg class="geo geo-9" viewBox="0 0 100 100" fill="none" stroke="#fff0a6" stroke-width="2.2">
+      <polygon points="50,8 88,30 88,70 50,92 12,70 12,30" />
+    </svg>
   </div>
 
-  <div class="grid">
-    <div class="card">
-      <div class="muted">اللاعب</div>
-      <div class="val" id="playerName">Jood</div>
-      <div class="muted" id="playerId">id: 5065672727</div>
-    </div>
-    <div class="card">
-      <span class="ready">جاهزة</span>
-      <div class="muted">اللفات المتوفرة</div>
-      <div class="val" id="spinsLeft">1</div>
-    </div>
-    <div class="card">
-      <div class="muted">بونص شحن الموقع</div>
-      <div class="val">0%+</div>
-    </div>
-    <div class="card">
-      <div class="muted">رصيد المحفظة</div>
-      <div class="val" id="walletBalance">25 ل.س جديدة</div>
-    </div>
-  </div>
+  <!-- الشبكة الأرضية -->
+  <div class="grid-floor"></div>
 
-  <div class="notice">اشحن 500 ل.س جديدة أو أكثر بضغطة واحدة وتأخذ لفة مجانية فوراً 🎁</div>
-
-  <div class="wheel-wrap">
+  <!-- عجلة الحظ -->
+  <div class="wheel-stage">
     <div class="pointer"></div>
-    <canvas id="wheel" width="620" height="620"></canvas>
-    <button class="center-btn" id="spinBtn">ZEUS<br>BOT</button>
+
+    <div class="outer-rim">
+      <!-- طبقة المصابيح الخارجية -->
+      <div class="lights-layer" id="outerLights"></div>
+
+      <div class="rim-inner-track">
+        <!-- العجلة الدوارة -->
+        <div class="wheel-rotator" id="wheel"></div>
+
+        <!-- طبقة المصابيح الداخلية -->
+        <div class="lights-layer" id="innerLights"></div>
+
+        <!-- مركز SUPER VIP -->
+        <div class="center-hub" onclick="spinWheel()">
+          <span class="super">SUPER</span>
+          <span class="vip">VIP</span>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="result" id="resultText"></div>
+  <button class="spin-btn" onclick="spinWheel()">أدر العجلة</button>
 
-  <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.expand(); }
+<script>
+  const outerLights = document.getElementById('outerLights');
+  const innerLights = document.getElementById('innerLights');
+  const wheel = document.getElementById('wheel');
 
-    const segments = [
-      { label: "500",    type: "cash",       value: 500,  color: "#1e88e5" },
-      { label: "10%",    type: "percentage", value: 10,   color: "#8e24aa" },
-      { label: "2,000",  type: "cash",       value: 2000, color: "#2e7d32" },
-      { label: "25",     type: "cash",       value: 25,   color: "#c0ca33" },
-      { label: "25%",    type: "percentage", value: 25,   color: "#ef6c00" },
-      { label: "لفة +1", type: "respin",     value: 1,    color: "#6a1b9a" },
-      { label: "5,000",  type: "cash",       value: 5000, color: "#00838f" },
-      { label: "50",     type: "cash",       value: 50,   color: "#1565c0" },
-    ];
+  // توليد مصابيح الإطار الخارجي (24 مصباحاً)
+  function createLights(container, count, radiusPercent, type) {
+    container.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+      const angle = (360 / count) * i;
+      const bulb = document.createElement('div');
+      bulb.className = bulb ${type};
+// تحديد موقع كل مصباح على محيط الدائرة
+      const pxRadius = (container.offsetWidth / 2) * (radiusPercent / 100);
+      const transformValue = rotate(${angle}deg) translateY(-${pxRadius}px);
 
-    const canvas = document.getElementById("wheel");
-    const ctx = canvas.getContext("2d");
-    const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 10;
-    const arc = (Math.PI * 2) / segments.length;
+      bulb.style.setProperty('--pos', transformValue);
+      bulb.style.transform = transformValue;
 
-    function drawWheel() {
-      segments.forEach((seg, i) => {
-        const start = i * arc - Math.PI / 2;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, start, start + arc);
-        ctx.fillStyle = seg.color;
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "rgba(255,255,255,0.28)";
-        ctx.stroke();
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(start + arc / 2);
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 34px sans-serif";
-        ctx.fillText(seg.label, r - 34, 12);
-        ctx.restore();
-      });
+      // تناوب التوقيت لتضيء وتنطفئ بالتتابع
+      bulb.style.animationDelay = ${(i % 2) * (type === 'outer' ? 0.6 : 0.45)}s;
+      container.appendChild(bulb);
     }
-    drawWheel();
+  }
 
-    let currentDeg = 0;
-    let spinning = false;
-    let spins = 1;
+  function renderAllLights() {
+    createLights(outerLights, 24, 93, 'outer');
+    createLights(innerLights, 16, 39, 'inner');
+  }
 
-    document.getElementById("spinBtn").addEventListener("click", () => {
-      if (spinning || spins <= 0) return;
-      spinning = true;
-      spins--;
-      document.getElementById("spinsLeft").textContent = spins;
+  // تحديث مواقع المصابيح عند فتح الصفحة أو تغيير حجم الشاشة
+  window.addEventListener('load', renderAllLights);
+  window.addEventListener('resize', renderAllLights);
 
-      const idx = Math.floor(Math.random() * segments.length);
-      const segDeg = 360 / segments.length;
-      const targetAngle = 360 - (idx * segDeg + segDeg / 2);
-      currentDeg += 360 * 6 + targetAngle - (currentDeg % 360);
-      canvas.style.transform = `rotate(${currentDeg}deg)`;
+  // دالة تدوير العجلة
+  let currentRotation = 0;
+  let isSpinning = false;
 
-      setTimeout(() => {
-        const prize = segments[idx];
-        document.getElementById("resultText").textContent = `مبروك! ربحت: ${prize.label}`;
-        if (prize.type === "respin") {
-          spins += 1;
-          document.getElementById("spinsLeft").textContent = spins;
-        }
-        if (tg) {
-          tg.sendData(JSON.stringify({
-            action: "wheel_prize",
-            prize_type: prize.type,
-            prize_label: prize.label,
-            value: prize.value
-          }));
-        }
-        spinning = false;
-      }, 4500);
-    });
-  </script>
+  function spinWheel() {
+    if (isSpinning) return;
+    isSpinning = true;
+
+    const extraDegrees = Math.floor(Math.random() * 360);
+    currentRotation += 360 * 6 + extraDegrees; // 6 دورات كاملة + زاوية عشوائية
+    wheel.style.transform = rotate(${currentRotation}deg);
+
+    setTimeout(() => {
+      isSpinning = false;
+    }, 5100);
+  }
+</script>
+
 </body>
 </html>
